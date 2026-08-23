@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying preprint."
+title: "Machine Learning-Based Detection of Attacks in Industrial Communication Streams (MQTT and OPC UA)"
+type: software
+authors:
+  - family-names: Mabrouk
+    given-names: Abdelwadoud
+repository-code: "REPOSITORY_URL_TO_BE_ADDED_BEFORE_PUBLICATION"
+license: "NOASSERTION"

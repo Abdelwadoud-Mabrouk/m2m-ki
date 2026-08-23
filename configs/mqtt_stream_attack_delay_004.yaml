@@ -1,0 +1,15 @@
+protocol: mqtt
+run_id: mqtt_attack_delay_004
+stream_csv: data/stream_attack_delay_004.csv
+log_path: logs_stream/mqtt_attack_delay_004.csv
+
+broker_host: localhost
+broker_port: 8883
+topic: factory/line1/env
+qos: 1
+duration_s: 600
+
+tls:
+  ca: certs/ca.crt
+  cert: certs/benign.crt
+  key: certs/benign.key

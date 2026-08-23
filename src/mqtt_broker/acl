@@ -1,0 +1,5 @@
+user benign
+topic readwrite factory/line1/env 
+
+user attacker
+topic readwrite factory/line1/env

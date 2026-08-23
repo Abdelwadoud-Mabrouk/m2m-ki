@@ -1,0 +1,13 @@
+protocol: opcua
+run_id: opcua_attack_spoof_003
+stream_csv: data/stream_attack_spoof_003.csv
+log_path: logs_stream/opcua_attack_spoof_003.csv
+opc:
+  endpoint: opc.tcp://localhost:4840
+  node_ids:
+    temperature: ns=2;s=Line1.Temperature
+    humidity: ns=2;s=Line1.Humidity
+tls:
+  ca: certs/ca.crt
+  cert: certs/opcua_client_benign.der
+  key: certs/opcua_client_benign_key.der

@@ -1,0 +1,587 @@
+% English IEEE/arXiv preprint version
+% Build recommendation: pdflatex -> bibtex -> pdflatex -> pdflatex
+\documentclass[twoside,a4paper]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{booktabs}
+
+% Page numbering
+\renewcommand{\thepage}{\arabic{page}}
+
+% Listings (Code)
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{blue},
+  keywordstyle=\color{blue},
+  xleftmargin=6mm
+}
+
+\begin{document}
+
+\title{%
+  Machine Learning-Based Detection of Attacks in Industrial Communication Streams\\
+  (MQTT and OPC UA)%
+  \thanks{%
+  An earlier version of this work was published in the proceedings of
+  IKAI@swf \#5 (5. Iserlohner Konferenzseminar zur Angewandten Informatik)
+  at South Westphalia University of Applied Sciences in March 2026~\protect\cite{mabrouk2026ikai}.}%
+}
+
+\author{
+  \IEEEauthorblockN{Abdelwadoud Mabrouk\\}
+  \IEEEauthorblockA{South Westphalia University of Applied Sciences}
+}
+
+\maketitle
+
+\begin{abstract}
+In the context of Industry~4.0, production systems are increasingly interconnected through standardized communication protocols such as MQTT and OPC UA. These protocols enable flexible and efficient machine-to-machine communication, but at the same time increase the attack surface of industrial networks. Classical security mechanisms such as TLS encryption and certificate-based authentication protect the communication channel, but provide only limited insight into the actual communication behavior within legitimate communication channels.
+
+This paper investigates the use of supervised machine learning methods for the detection and classification of attacks in industrial communication streams. Based on synthetically generated and realistically modeled data, temporal features and application-level process values are extracted and used for multi-class classification. The considered attack scenarios include burst, delay, spoofing, and drift attacks.
+
+Under the evaluated synthetic conditions, the experiments achieve macro-F1 scores between 0.992 and 0.999. Comparable performance in the two transfer directions indicates cross-protocol generalization within this controlled dataset.
+
+The results highlight the potential of machine learning methods as an additional security layer in industrial communication systems, particularly for detecting attacks within formally valid and encrypted communication channels.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Industrial communication, MQTT, OPC UA, intrusion detection, machine learning, random forest, Industry 4.0, anomaly detection, cyber-physical systems.
+\end{IEEEkeywords}
+
+% =============================
+\section{Introduction}
+
+The increasing interconnection of production systems in the context of Industry~4.0 is largely based on standardized machine-to-machine communication protocols (M2M), such as MQTT (Message Queuing Telemetry Transport) and OPC UA (Open Platform Communications Unified Architecture)~\cite{mqtt311,o100001}. This development, however, increases the attack surface of industrial systems due to their integration into IT infrastructures. Cryptographic mechanisms used in practice, such as TLS, protect the confidentiality and integrity of the connection, but primarily focus on transport and authentication aspects. A fine-grained assessment of subtle, behavior-based manipulations within formally legitimate communication channels is therefore only possible to a limited extent~\cite{knapp_industrial_security,o100002}.
+
+This is where machine learning (ML) methods can provide an additional layer of protection. ML models can identify complex anomalies in time series, such as inter-arrival times, or in process values that go beyond classical signature-based systems. This enables attack detection at the application layer, which can remain effective even when communication is encrypted.
+
+The objective of this work is to investigate supervised ML models for the classification of attacks in M2M streams. For this purpose, a synthetic dataset was created using a Python generator that maps identical attack patterns in a controlled manner to both MQTT and OPC UA. A particular focus is placed on the cross-protocol generalization capability of the models.
+
+The contributions of this work are as follows:
+\begin{itemize}
+  \item generation of realistic datasets for MQTT and OPC UA,
+  \item modeling of burst, delay, spoofing, and drift attacks,
+  \item development of a multi-class classifier based on temporal and application-level features,
+  \item evaluation of generalization capability across protocol boundaries.
+\end{itemize}
+
+% =============================
+\section{Background}
+
+This section introduces the central technical foundations required to understand the attack detection approach investigated in this paper. First, an overview of industrial M2M communication is provided. Then, the two communication protocols considered in this work, MQTT and OPC UA, are explained in more detail. Finally, the attack types modeled and analyzed in the experiments are described.
+
+\section{Related Work}
+
+The detection of attacks in industrial communication networks using machine learning methods has increasingly become a focus of research in recent years.
+
+In the context of Industry~4.0, it becomes clear that classical security mechanisms such as encryption and authentication are necessary prerequisites, but they allow only limited assessment of the actual communication patterns within authorized data streams~\cite{humayed2017surveyics,lu2017industry4}.
+
+For MQTT-based communication systems, numerous studies already investigate the use of supervised machine learning methods for attack detection. Imran et al. show that time-based features such as inter-arrival time, jitter, and message frequency provide strong discriminatory power between normal and manipulated communication behavior~\cite{imran2023mqtt}. Ferrag and Maglaras analyze various intrusion detection approaches for IoT and MQTT-based systems in a comprehensive survey and conclude that tree-based classification methods are particularly suitable for industrial use cases due to their robustness, interpretability, and low computational requirements~\cite{ferrag2020iotids}.
+
+The use of artificial intelligence is also becoming increasingly important for OPC UA-based industrial communication. Ghazi et al. investigate AI-supported intrusion detection approaches for OPC UA and show that both temporal and semantic features can be successfully used for attack classification~\cite{ghazi2025opcua}. Velesaca et al. apply deep learning methods to anomaly detection in OPC UA data streams and point out that slowly evolving attacks, such as drift attacks, represent a particular modeling challenge~\cite{velesaca2024opcua}.
+
+Despite these advances, many existing studies focus either on a single communication protocol or on pure anomaly detection without explicit attack classification. The transferability of models between different industrial protocols has so far rarely been systematically investigated. In addition, many studies are based on real or semi-real datasets whose structure and reproducibility are only partially controllable.
+
+In contrast, this work focuses on a fully synthetic, stream-based dataset with clearly defined attack scenarios. Through the controlled generation of identical communication patterns transmitted via both MQTT and OPC UA, the cross-protocol generalization capability of supervised machine learning models can be analyzed in a targeted manner. By using a random forest classifier, this work relies on an established method that provides a balanced trade-off between detection performance, computational effort, and interpretability~\cite{breiman2001randomforest,cutler2012rf}.
+
+% =============================
+\subsection{Industrial Machine-to-Machine Communication}
+
+M2M refers to the automated exchange of data between technical systems without direct human interaction. In industrial environments, it forms the basis for monitoring, control, and optimization processes along the entire value chain. Typical examples include the transmission of sensor data, status messages, or control commands between machines, control systems, and higher-level IT platforms.
+
+With the advancement of Industry~4.0, the importance of standardized and vendor-independent communication protocols has increased significantly. They enable flexible integration of heterogeneous systems, but at the same time lead to stronger networking of industrial plants with classical IT infrastructures. As a result, cybersecurity becomes increasingly important, since industrial communication systems are no longer operated in isolation.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\columnwidth]{figures/mqtt_architecture.png}
+  \caption{Architecture of the MQTT communication model with publisher, subscriber, and broker (own illustration).}
+  \label{fig:mqtt-architecture}
+\end{figure}
+
+The \textbf{MQTT protocol} is based on the architecture shown in Fig.~\ref{fig:mqtt-architecture}. Communication takes place via a central broker, through which publishers publish messages and subscribers receive subscribed data.
+
+MQTT is a lightweight publish/subscribe protocol originally developed for resource-constrained environments and unstable networks~\cite{mqtt311}. A key characteristic of MQTT is its low protocol overhead, which enables short transmission intervals and high message frequency. This makes MQTT particularly suitable for event-based applications, for example in sensor systems or machine condition monitoring. In this work, MQTT version~3.1.1 is considered, since this version is still widely used in industrial environments. To secure data transmission, MQTT supports different Quality-of-Service (QoS) levels, which define the degree of delivery reliability. In industrial scenarios, higher QoS levels are frequently used to avoid data loss. At the same time, the short transmission intervals make MQTT vulnerable to time-based attacks in which the sending behavior is deliberately manipulated.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\columnwidth]{figures/opcua_architecture.png}
+  \caption{Client-server architecture of OPC UA communication in industrial automation systems (own illustration).}
+  \label{fig:opcua-architecture}
+\end{figure}
+
+The architecture of \textbf{OPC UA} is shown in Fig.~\ref{fig:opcua-architecture}. In contrast to MQTT, OPC UA primarily follows a client-server model in which clients access structured data nodes of a server.
+OPC UA is a platform-independent communication standard specifically designed for use in industrial automation and control systems~\cite{mahnke_opcua}. In contrast to MQTT, OPC UA is primarily based on a client-server model, but also supports subscribable communication mechanisms.
+
+A central feature of OPC UA is the semantic modeling of data. In addition to simple measurement values, complex object structures, access rights, and metadata can be represented. Furthermore, the standard offers extensive security mechanisms, for example for authentication, authorization, and encryption.
+
+Due to these extensive functions, OPC UA has a higher protocol overhead than MQTT. Communication is therefore less lightweight, but more structured and deterministic. These properties influence the temporal transmission behavior and play an important role in the analysis of anomalies in OPC UA-based data streams.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/application_layer_attacks.png}
+  \caption{Application-layer attack scenarios in MQTT and OPC UA communication (own illustration).}
+  \label{fig:application-layer-attacks}
+\end{figure*}
+
+Fig.~\ref{fig:application-layer-attacks} compares the effects of attacks at the application layer: delay and burst attacks primarily modify temporal patterns, whereas spoofing and drift attacks primarily affect process values. Drift is particularly difficult to detect because it introduces gradual, near-normal changes. The figure therefore illustrates different attack signatures despite formally protected communication.
+
+% =============================
+\subsection{Threat Model and Assumptions}
+
+The attack detection considered in this work is based on a clearly defined threat model that is oriented toward realistic attack scenarios in industrial communication environments.
+
+It is assumed that the attacker acts as a legitimately authenticated communication participant. In the case of MQTT, this corresponds to a publisher that possesses valid credentials or certificates. In the context of OPC UA, an authorized client is assumed. The attacker therefore has the ability to inject formally correct and cryptographically valid messages into the system.
+
+Attacks at the transport or infrastructure layer are not considered. In particular, no man-in-the-middle attacks, key or certificate theft, or compromise of the underlying TLS encryption are assumed. The integrity and confidentiality of the communication channels are assumed to be given.
+
+The focus of this work is exclusively on attacks at the application layer that manifest themselves through manipulated communication behavior within legitimate connections. These include time-based attacks such as burst and delay manipulations, as well as content-related attacks in the form of spoofing and drift behavior. Such attacks are not directly detectable by classical cryptographic security mechanisms, since they do not constitute formal protocol violations.
+
+Attack detection is performed after successful decryption of the communication and therefore operates at the application layer. The goal is to identify suspicious patterns in the temporal behavior and in the transmitted process values, independently of the communication protocol used.
+
+This threat model corresponds to typical industrial deployment scenarios in which communication partners are generally authenticated, but may behave incorrectly, be compromised, or act maliciously. The assumptions deliberately define the scope of the results and ensure that the conclusions of this work are not interpreted beyond the considered application context.
+
+% =============================
+\subsection{Attack Types}
+
+To investigate attack detection, four industrially relevant attack scenarios are considered in addition to \textbf{normal behavior}, which serves as the fault-free reference class. These scenarios differ in their effects on timestamps and process data:
+
+\begin{itemize}
+    \item \textbf{Burst attack:} Generates a massively increased message frequency by shortening sending intervals. This provokes system load and is primarily detectable through the \textit{inter-arrival time} (IAT).
+    \item \textbf{Delay attack:} Deliberately delays message transmission. Since time-critical control processes are disrupted, this attack can be detected through increased IAT values even if the content remains unchanged.
+    \item \textbf{Spoofing attack:} Injects manipulated process values, such as extreme temperature values, while maintaining regular timing behavior. This attack requires semantic analysis of the data content.
+    \item \textbf{Drift attack:} Characterized by slow, continuous changes in values. Due to its similarity to normal behavior, this attack type places the highest demands on anomaly detection.
+\end{itemize}
+
+% =============================
+\section{Dataset and Stream Generation}
+
+Since publicly available datasets for industrial machine communication with clearly defined attack scenarios are available only to a limited extent, a dedicated synthetic dataset was created as part of this work. The goal was to generate realistic communication streams that enable controlled, reproducible, and methodologically clean evaluation.
+
+\subsection{Basic Structure of the Communication Data}
+
+The generated datasets are based on continuous communication streams, each representing a complete run of M2M communication. Each stream consists of exactly 1000 messages that are sequentially numbered. A single message is described by the following attributes:
+
+\begin{itemize}
+  \item transmission timestamp,
+  \item reception timestamp,
+  \item inter-arrival time (IAT),
+  \item sequence number,
+  \item temperature value,
+  \item humidity value,
+  \item communication protocol used (MQTT or OPC UA),
+  \item unique run ID,
+  \item class label.
+\end{itemize}
+
+The inter-arrival time is derived from the difference between consecutive reception timestamps and represents a central feature for analyzing temporal communication behavior. Temperature and humidity values simulate typical sensor data from industrial plants and follow realistic fluctuations under normal conditions.
+
+\subsection{Stream-Based Approach}
+
+In contrast to classical datasets with independent individual samples, the data in this work is considered as temporally coherent streams. A stream corresponds to a coherent communication run under constant boundary conditions. This approach allows temporal dependencies and changes in communication behavior to be modeled explicitly.
+
+Each stream contains either exclusively normal behavior or a clearly separated attack phase. Mixing different attack types within a single stream is deliberately avoided in order to ensure an unambiguous assignment of labels.
+
+\subsection{Modeling of Attack Scenarios}
+
+For each of the four attack classes as well as for normal behavior, several independent streams were generated. For each attack type, five different runs exist that differ in the position of the attack phase within the stream. The attack phase always comprises exactly 200 consecutive messages.
+
+\begin{itemize}
+  \item Burst attack: reduction of the inter-arrival time during the attack phase.
+  \item Delay attack: increase of the inter-arrival time during the attack phase.
+  \item Spoofing attack: manipulation of transmitted process values while keeping the timing unchanged.
+  \item Drift attack: gradual change of process values over a longer period of time.
+\end{itemize}
+
+The remaining 800 messages of each stream always correspond to normal behavior. By varying the attack position within the stream, the model is prevented from merely learning the absolute position of the attack within the stream.
+
+\subsection{Cross-Protocol Generation}
+
+Stream generation was performed identically for MQTT and OPC UA. Differences between the protocols result exclusively from the simulated temporal behavior, such as different transmission intervals and protocol overhead. The content-related features, namely temperature and humidity, follow the same statistical properties in both cases.
+
+This approach enables a fair comparison between the two protocols and additionally allows cross-protocol evaluation of the models.
+
+\subsection{Training, Validation, and Test Split}
+
+To evaluate the models, a fixed and balanced data split was used. For each class and each protocol, exactly the same number of examples was used:
+
+\begin{itemize}
+  \item 600 samples per class for training,
+  \item 200 samples per class for validation,
+  \item 200 samples per class for testing.
+\end{itemize}
+
+The split is class-balanced in order to avoid distortions caused by unequal class distributions. This ensures that the model learns all attack types equally and that the results are not distorted by a dominant class~\cite{brownleeImbalance}.
+
+\subsection{Summary}
+
+The generated dataset provides a controlled simulation basis for investigating attack detection in industrial M2M communication streams, oriented toward typical industrial communication patterns.
+
+Due to the stream-based approach, clearly defined attack scenarios, and balanced data split, the dataset is particularly suitable for evaluating supervised multi-class classification models.
+
+% =============================
+\section{Feature Engineering}
+
+Considering raw data alone is only partially suitable for reliable attack detection in communication streams. In particular, temporal relationships and dynamic changes cannot be directly derived from individual messages. For this reason, additional features are extracted from the original measurements to represent communication behavior in a more structured way and make it more usable for machine learning models.
+
+\subsection{Time-Based Features}
+
+A central feature of this work is the inter-arrival time (IAT), which describes the temporal difference between two consecutive messages. It enables direct analysis of the transmission rhythm and is particularly informative for time-based attacks such as burst and delay attacks.
+
+In addition to the absolute inter-arrival time, differences between consecutive IAT values are calculated. These describe short-term changes in communication behavior and enable the detection of sudden or gradual deviations.
+
+For better modelability, both signed differences and their absolute values are used. While the sign information indicates directional changes, the absolute value provides a robust measure of the intensity of the change.
+
+\subsection{Content-Based Features}
+
+In addition to temporal properties, content-based features are included in the analysis. These include the transmitted temperature and humidity values, which represent typical process data from industrial plants.
+
+Analogously to the temporal features, differences between consecutive measurement values and their absolute values are calculated. These features are particularly relevant for spoofing and drift attacks, where the temporal structure remains unchanged but the content is manipulated.
+
+\subsection{Rolling Statistics}
+
+To capture local trends and statistical properties over short periods of time, rolling windows are used. For a window of ten consecutive messages, the mean and standard deviation are calculated for the inter-arrival time as well as for temperature and humidity values.
+
+These rolling statistics enable the model to reliably distinguish short-term anomalies from normal stochastic noise.
+
+\subsection{Protocol Information as a Categorical Feature}
+
+In addition to the numerical features, the protocol used, MQTT or OPC UA, is included in the model as a categorical feature. This feature allows the classifier to take protocol-specific differences in communication behavior into account without explicitly restricting the model to a single protocol.
+
+Encoding is performed using \textbf{one-hot encoding}, so that no artificial ordering between the protocols is introduced~\cite{geron2019hands}.
+
+\begin{table}[t]
+\centering
+\caption{Overview of the used features}
+\label{tab:features}
+\begin{tabular}{ll}
+\toprule
+Category & Examples \\
+\midrule
+Time-based & iat\_ms, d\_iat, abs\_d\_iat \\
+Content-based & T, RH, d\_T, d\_RH \\
+Rolling (w=10) & roll\_iat\_mean\_10, roll\_iat\_std\_10, ... \\
+Categorical & protocol (one-hot) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:features} provides an overview of the extracted temporal features, such as inter-arrival time and jitter, as well as application-level process values, such as signed differences and mean values, which serve as input for the classifier.
+
+\subsection{Summary of the Feature Set}
+
+The final feature set includes both temporal and content-based features as well as statistical derivatives over short time windows. Through this combination, the model is able to detect different attack types, even when they differ only subtly from normal behavior.
+
+Feature engineering therefore forms the basis for the high detection performance of the models presented in the following sections.
+
+% =============================
+\section{Model and Training}
+
+Fig.~\ref{fig:pipeline} shows the pipeline used from stream generation through feature engineering to evaluation.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\columnwidth]{figures/pipeline.png}
+  \caption{Machine learning pipeline (own illustration).}
+  \label{fig:pipeline}
+\end{figure}
+
+The focus is on the reliable classification of communication events into five classes: \emph{normal}, \emph{burst}, \emph{delay}, \emph{spoof}, and \emph{drift}, using supervised machine learning. Since the features are tabular and both linear and non-linear relationships are expected, a tree-based ensemble method is chosen~\cite{breiman2001randomforest}.
+
+\subsection{Positioning of the Model Choice in the Context of Related Work}
+
+The choice of the classification model is deliberately oriented toward the state of research on attack detection in industrial communication systems. Numerous existing studies show that supervised, tree-based ensemble methods represent a robust and powerful solution for analyzing structured communication data~\cite{hastie_esl}.
+
+In particular, random forest models are frequently used in the literature for anomaly and attack detection in industrial networks. Imran et al.~\cite{imran2023mqtt} show for MQTT-based communication streams that random forest classifiers can detect time-based attacks with high accuracy while showing good robustness against noise. Similar results are reported by Ghazi et al.~\cite{ghazi2025opcua} for OPC UA-based systems, where tree-based methods achieve stable performance across different attack types.
+
+Compared to deep neural networks, which are also used for anomaly detection~\cite{velesaca2024opcua}, random forest models offer several practical advantages. These include lower training effort, better traceability of model decisions, and greater robustness with limited or synthetically generated datasets. Especially in the industrial context, where reproducibility, interpretability, and stability are central requirements, these properties are of particular importance.
+
+Furthermore, random forest models are particularly well suited for feature spaces that combine both temporal and content-based properties. Since the feature set used in this work consists mainly of derived statistical features, the use of a tree-based ensemble method is technically well justified.
+
+In summary, the choice of the random forest classifier fits well into the existing research landscape. The selected approach represents a proven and practice-oriented compromise between model complexity, detection performance, and interpretability, making it well suited for attack detection in industrial M2M communication streams.
+
+\subsection{Model Choice: Random Forest Classifier}
+
+A \emph{random forest model} is used as the classifier. This ensemble method is particularly suitable for structured industrial network data due to its robustness against noise and its ability to model non-linear relationships in structured data~\cite{breiman2001randomforest}. A further important advantage is the interpretability of the results through feature importance. Compared to gradient-based boosting methods or neural networks, random forest requires less hyperparameter optimization and shows higher robustness against noisy industrial measurement data. Since industrial environments are highly safety-critical, the reliability of this model is an important advantage.
+
+\subsection{Preprocessing and Pipeline}
+
+Data preprocessing and model training are implemented in a unified \texttt{scikit-learn} pipeline. This ensures that all transformation steps are applied identically during training, validation, and testing, thereby avoiding information leakage.
+
+The pipeline consists of the following components:
+\begin{itemize}
+  \item \textbf{Numerical features:} Standardization using \texttt{StandardScaler} to make different value ranges comparable.
+  \item \textbf{Categorical feature (protocol):} One-hot encoding using \texttt{OneHotEncoder} with \verb|handle_unknown="ignore"|.
+  \item \textbf{Classifier:} Random forest classifier.
+\end{itemize}
+
+\subsection{Hyperparameters}
+
+The random forest classifier is trained with fixed hyperparameters in order to ensure reproducible evaluation. The settings used are:
+
+\begin{itemize}
+  \item number of trees: \texttt{n\_estimators = 400},
+  \item maximum tree depth: unlimited (\texttt{max\_depth = None}),
+  \item minimum number of samples per leaf: \texttt{min\_samples\_leaf = 2},
+  \item class weighting: \texttt{balanced\_subsample},
+  \item random seed: \texttt{random\_state = 42}.
+\end{itemize}
+
+Class weighting is used to mitigate remaining effects caused by unequal class distributions. Explicit hyperparameter optimization, such as grid search, was deliberately not performed, since the focus of this work is on the general suitability of the approach rather than maximum fine-tuning.
+
+\subsection{Training Strategy and Data Split}
+
+The model is trained as a multi-class classifier. The data split is class-balanced and stream-based in order to avoid bias in favor of individual classes.
+
+For each class, the following numbers are used:
+\begin{itemize}
+  \item 600 samples for training,
+  \item 200 samples for validation,
+  \item 200 samples for final testing.
+\end{itemize}
+
+The split is performed deterministically using a fixed random seed. This ensures that all experiments are fully reproducible. Each run, representing a communication stream, is assigned completely to one subset so that temporally connected samples are not mixed across training and test data.
+
+\subsection{Feature Importance Analysis}
+
+A key advantage of tree-based ensemble methods such as the random forest classifier used in this work is the possibility of analyzing the relative importance of individual features for the classification decision. This so-called \emph{feature importance} enables better interpretability of the model and reduces the black-box character of machine learning methods.
+
+The analysis shows that time-based features have a dominant influence on the model decision. These include in particular the inter-arrival time itself, its differences, and statistical characteristics such as rolling means and standard deviations. These features are particularly informative for detecting burst and delay attacks, since these attack types deliberately manipulate temporal transmission behavior.
+
+Content-based features such as temperature and humidity values and their temporal changes also contribute to classification performance, but play a subordinate role compared to temporal properties. Their influence is particularly relevant for spoofing and drift attacks, where the temporal structure of communication largely remains intact while the transmitted process values change.
+
+The comparatively low importance of the categorical feature \emph{protocol} indicates that the model does not primarily learn protocol-specific properties. Instead, the decision-making process is mainly based on abstract communication patterns, which explains the observed cross-protocol generalization capability.
+
+In summary, the feature importance analysis confirms that the high detection performance of the model is mainly based on temporal features, while content-based features play a complementary role. This underlines the suitability of the approach for attack detection even in encrypted industrial communication environments.
+
+\subsection{Protocol-Specific and Cross-Protocol Training}
+
+The experiments are conducted in three variants:
+\begin{enumerate}
+  \item training and testing exclusively on MQTT data,
+  \item training and testing exclusively on OPC UA data,
+  \item training on a combined dataset consisting of MQTT and OPC UA.
+\end{enumerate}
+
+In addition, a cross-protocol test is performed in each case, where a model trained on MQTT is evaluated on OPC UA data and vice versa. This configuration enables a targeted analysis of the generalization capability of the models across protocol boundaries.
+
+\subsection{Summary}
+
+The selected model and training strategy represent a practical and reproducible approach to attack detection in industrial communication streams. By combining structured preprocessing, balanced data splitting, and explicit protocol evaluation, a solid basis is created for the results presented in the next section.
+
+% =============================
+% =============================
+\section{Evaluation and Results}
+
+This section presents and analyzes the results achieved by the machine
+learning models. The evaluation is performed separately for MQTT, OPC UA,
+and a cross-protocol model trained on combined data. The goal is to assess
+both the detection performance for individual attack types and the
+generalization capability of the models.
+
+Fig.~\ref{fig:feature-importance} shows the ten features with the highest
+relative importance for the classification decision of the random forest
+model in the cross-protocol training scenario. Table~\ref{tab:results}
+summarizes the reported classification performance across the
+protocol-specific and cross-protocol scenarios.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=1\columnwidth]{../results/figures/feature_importance_unified_top10.pdf}
+  \caption{Top-10 feature importances of the random forest model (unified).}
+  \label{fig:feature-importance}
+\end{figure}
+
+\begin{table}[!t]
+\centering
+\caption{Summary of the reported classification performance}
+\label{tab:results}
+\begin{tabular}{lc}
+\toprule
+Scenario & Macro-F1 \\
+\midrule
+MQTT only & 0.992 \\
+OPC UA only & 0.993 \\
+Unified MQTT + OPC UA & 0.996 \\
+MQTT $\rightarrow$ OPC UA & 0.999 \\
+OPC UA $\rightarrow$ MQTT & 0.999 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Metrics}
+
+Several metrics are used to evaluate model performance. In addition to
+the confusion matrix, which provides detailed insight into the
+classification decisions, the macro-F1-score is used as the main
+performance metric. This metric is particularly suitable for multi-class
+classification problems with balanced datasets, because it weights all
+classes equally and therefore does not favor any individual class.
+
+\subsection{Results for MQTT}
+
+The model trained exclusively on MQTT data achieves very high
+classification performance. The attack types \emph{burst}, \emph{delay},
+and \emph{spoof} are detected almost without errors. Normal communication
+patterns are also reliably distinguished from attack behavior.
+
+Minor misclassifications mainly occur for the \emph{drift} class, which
+is classified as normal behavior in individual cases. This behavior is
+plausible, since drift attacks deliberately introduce only gradual changes
+and therefore remain close to normal behavior over time. Overall, the
+MQTT-specific model achieves a macro-F1 score of 0.992 under the
+evaluated synthetic conditions.
+
+\subsection{Results for OPC UA}
+
+The model trained on OPC UA data also shows comparably high
+classification quality. Most attack types are clearly identified,
+especially \emph{burst}, \emph{delay}, and \emph{spoof} attacks. Similar
+to the MQTT case, the \emph{drift} class represents the greatest
+challenge, since it does not cause abrupt changes in the communication
+stream.
+
+Despite this difficulty, the overall performance of the model remains
+high. The achieved macro-F1 score is 0.993 under the evaluated synthetic
+conditions.
+
+\subsection{Cross-Protocol Evaluation}
+
+The model trained on a combined dataset consisting of MQTT and OPC UA
+data achieves similarly high detection performance. The results indicate
+that the model does not primarily learn protocol-specific properties, but
+instead relies mainly on temporal and application-level communication
+patterns.
+
+This is particularly relevant for heterogeneous industrial environments,
+where different communication standards may coexist. The cross-protocol
+results suggest that the selected features are largely independent of the
+underlying communication protocol and can therefore support a unified
+security approach for both MQTT and OPC UA communication streams.
+
+The unified model achieves a macro-F1 score of 0.996. The MQTT-to-OPC UA
+and OPC UA-to-MQTT transfer experiments each achieve 0.999. These values
+describe transfer within the common controlled generation process and do
+not establish generalization to operational industrial networks.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=1\columnwidth]{../results/figures/confusion_matrix_unified.pdf}
+  \caption{Confusion matrix for the unified MQTT and OPC UA model.}
+  \label{fig:confusion-unified}
+\end{figure}
+
+\subsection{Analysis of Misclassifications}
+
+To better interpret the achieved results, the confusion matrices of the
+test runs were analyzed. The analysis shows that the vast majority of
+misclassifications affect the \emph{drift} class.
+
+In individual cases, drift attacks are incorrectly classified as normal
+behavior. This behavior is explainable because drift attacks cause only
+slow and continuous changes and therefore resemble normal system behavior
+both temporally and in terms of content. Abrupt patterns, as they occur
+in burst or delay attacks, are absent in this attack type.
+
+In contrast, almost no confusion occurs between the classes
+\emph{burst}, \emph{delay}, and \emph{spoof}. This confirms that the
+selected temporal and content-based features allow a clear separation of
+these attack types.
+
+\subsection{Summary of Results}
+
+In summary, all considered models achieve very high detection rates for
+the investigated attack types. While burst, delay, and spoofing attacks
+are detected almost perfectly, the drift class remains the most
+challenging scenario, as expected. Nevertheless, the error rate remains
+low even for this class.
+
+Across all experiments, very high classification performance is achieved.
+For the protocol-specific models, macro-F1 scores of 0.992
+for MQTT and 0.993 for OPC UA are obtained. The unified and
+cross-protocol scenarios achieve 0.996 and 0.999, respectively. These
+results indicate strong separation within the evaluated synthetic data;
+they do not demonstrate performance in industrial deployment.
+% =============================
+\section{Discussion}
+
+The results achieved in this work show very high classification performance for all considered attack types and communication protocols. In particular, the achieved macro-F1 values, some of which exceed 0.99, demonstrate the potential of machine learning methods for attack detection in industrial M2M communication streams. At the same time, these results require careful and critical interpretation.
+
+\subsection{Interpretation of the High Classification Performance}
+
+The high detection rate is largely attributable to the controlled, synthetic generation of the datasets. Due to clearly defined attack scenarios, distinct differences from normal behavior arise. In particular, time-based manipulations such as burst and delay attacks change the inter-arrival time so significantly that the model detects them almost perfectly.
+
+In real industrial networks, however, disturbances such as network jitter, packet loss, or variable system load must be expected. These effects reduce separability. The achieved results should therefore be interpreted as an upper performance bound under idealized conditions.
+
+Nevertheless, the error rates for drift attacks show that the classification task is not trivial, but is based on a differentiated modeling of communication behavior. Future studies should examine the transferability to real production environments with higher variance.
+
+A further limitation is that the generated attack patterns are clearly separated and controlled. Therefore, future work should investigate mixed, overlapping, and adaptive attack scenarios under realistic network conditions.
+
+\subsection{Drift Attacks as a Particular Challenge}
+
+Compared to burst, delay, and spoofing attacks, drift attacks represent the greatest challenge for classification. This attack type is characterized by slow and continuous changes that differ only slightly from normal behavior. The observed misclassifications are therefore not an indication of an unsuitable model, but rather reflect a fundamental difficulty in anomaly detection in industrial systems.
+
+This result is consistent with existing studies showing that slowly evolving attacks are difficult to detect reliably, even for supervised models. For practical use, this underlines the need for additional monitoring mechanisms or adaptive learning methods.
+
+\subsection{Protocol Dependence and Generalization}
+
+A central result of this work is the successful cross-protocol generalization of the trained models. Both the protocol-specific models and the combined model achieve comparable performance on MQTT and OPC UA data. This indicates that the classification decision depends less on protocol-specific properties and is instead primarily determined by temporal and application-level features.
+
+This observation is consistent with the assumption that the analysis is performed at the application layer, i.e., after successful decryption of the communication. At this stage, transport and protocol details lose importance, while the communication behavior of the participating systems becomes central. The communication protocol used is therefore not irrelevant, but primarily plays a role in earlier layers of communication.
+
+\subsection{Overfitting and Generalization Capability}
+
+Classical overfitting in the sense of insufficient generalization capability was not observed in the experiments, since the models deliver stable results both on independent test data and in cross-protocol scenarios. Nevertheless, there is a risk of overfitting to the structure of the synthetic data generation process. The clear attack patterns and limited variance of the data make it easier for the model to learn separating features.
+
+An evaluation with real industrial communication data therefore represents an essential next step to verify the robustness of the approach under realistic conditions.
+
+\subsection{Feature Importance Analysis}
+
+Since a random forest classifier is used in this work, it is possible to analyze the relative importance of individual features for the classification decision. This feature importance analysis allows an interpretation of the model and helps reduce the black-box character of machine learning methods.
+
+The analysis shows that time-based features such as the inter-arrival time and its derivatives, including differences and rolling statistics, contribute most strongly to classification performance. In particular, these features form the decisive separation criteria for burst and delay attacks, since they directly affect temporal communication behavior.
+
+Content-based features such as temperature and humidity values and their temporal changes also have relevant, but lower, importance. They contribute particularly to the detection of spoofing and drift attacks, where the temporal behavior remains largely unchanged while the message content is manipulated.
+
+The protocol used, MQTT or OPC UA, has subordinate importance compared to the temporal features. This result supports the observation of successful cross-protocol generalization and confirms that classification is primarily based on application-level and temporal properties of communication. As shown in Fig.~\ref{fig:feature-importance}, time-based features dominate the model decision.
+
+Overall, the feature importance analysis shows that the model uses plausible and domain-specific features. This increases the trustworthiness of the results and supports the practical use of the approach in industrial environments.
+
+\subsection{Practical Interpretation}
+
+As shown in Fig.~\ref{fig:application-layer-attacks}, the considered attack scenarios operate at the application layer and are therefore not directly detectable by classical, purely cryptographic protection mechanisms.
+
+The proposed approach is particularly suitable as a complementary security component in industrial systems. Instead of classical signature-based methods, the model can detect suspicious communication patterns that occur within formally valid and correctly authenticated connections. Integration at the application layer, for example in industrial control software, an edge gateway, or a central monitoring system, appears particularly useful.
+
+The measured batch inference times are reported with the repository artifacts. Hardware-specific deployment suitability, including use on resource-constrained systems, requires separate evaluation.
+
+% =============================
+\section{Conclusion and Future Work}
+
+The results of this work show that supervised machine learning models represent an effective and practical complement to classical security mechanisms in industrial communication systems. By analyzing temporal and application-level features, attacks can be reliably detected even within formally valid and encrypted connections.
+
+In particular, time-based attacks such as burst and delay manipulations were identified almost without errors. Drift attacks, on the other hand, posed a greater challenge as expected, since they cause only gradual changes in communication behavior. The very high achieved performance values, including macro-F1-scores above~0.99, underline the fundamental suitability of the approach.
+
+The observed cross-protocol results motivate further evaluation in heterogeneous Industry~4.0 environments. Their scope remains limited to MQTT and OPC UA streams produced by the same controlled synthetic process.
+
+At the same time, it must be considered that the evaluation is based on synthetically generated data. Real industrial networks exhibit additional disturbances such as jitter, packet loss, or variable system load, which may influence detection performance. Furthermore, combined or simultaneous attack scenarios were not explicitly investigated, so detection performance under overlapping attack patterns requires further analysis. Future work should therefore include real industrial communication data, adaptive learning methods, and prototypical live monitoring scenarios in order to further validate the practical applicability of the approach under real deployment conditions.
+
+% =============================
+\section*{Data and Code Availability}
+
+The source code, synthetic dataset source files, feature-engineering pipeline, captured experiment data, and evaluation scripts used in this work are publicly available at:\\
+\url{REPOSITORY_URL_TO_BE_ADDED_BEFORE_PUBLICATION}
+
+% ---------- REFERENCES ----------
+\bibliographystyle{IEEEtran}
+\bibliography{seminar}
+
+\end{document}

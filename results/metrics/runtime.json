@@ -1,0 +1,102 @@
+{
+  "mqtt_only": {
+    "repetitions": 10,
+    "samples_per_repetition": 1000,
+    "total_prediction_time_seconds_median": 0.04021064599510282,
+    "average_latency_seconds_per_sample": 4.0210645995102825e-05,
+    "throughput_samples_per_second": 24869.035929484646,
+    "all_prediction_times_seconds": [
+      0.038690167013555765,
+      0.04017341701546684,
+      0.040247874974738806,
+      0.040746500017121434,
+      0.03885341598652303,
+      0.037740583007689565,
+      0.04064512500190176,
+      0.02784708299441263,
+      0.04057237500092015,
+      0.04077604101621546
+    ],
+    "note": "Batch prediction benchmark; not evidence of real-time capability."
+  },
+  "opcua_only": {
+    "repetitions": 10,
+    "samples_per_repetition": 1000,
+    "total_prediction_time_seconds_median": 0.04188360400439706,
+    "average_latency_seconds_per_sample": 4.1883604004397054e-05,
+    "throughput_samples_per_second": 23875.691306197463,
+    "all_prediction_times_seconds": [
+      0.04014904098585248,
+      0.03945158401620574,
+      0.14761950002866797,
+      0.12611158299841918,
+      0.06423991700285114,
+      0.05400520798866637,
+      0.04247120802756399,
+      0.039628250000532717,
+      0.041295999981230125,
+      0.040495291992556304
+    ],
+    "note": "Batch prediction benchmark; not evidence of real-time capability."
+  },
+  "unified": {
+    "repetitions": 10,
+    "samples_per_repetition": 1000,
+    "total_prediction_time_seconds_median": 0.03889683300803881,
+    "average_latency_seconds_per_sample": 3.889683300803881e-05,
+    "throughput_samples_per_second": 25709.033940972262,
+    "all_prediction_times_seconds": [
+      0.07938650000141934,
+      0.03856420799274929,
+      0.0430092079914175,
+      0.038703416008502245,
+      0.04017354198731482,
+      0.03909025000757538,
+      0.049350208981195465,
+      0.03821883301134221,
+      0.027415874996222556,
+      0.026590833003865555
+    ],
+    "note": "Batch prediction benchmark; not evidence of real-time capability."
+  },
+  "mqtt_to_opcua": {
+    "repetitions": 10,
+    "samples_per_repetition": 1000,
+    "total_prediction_time_seconds_median": 0.04207112450967543,
+    "average_latency_seconds_per_sample": 4.207112450967543e-05,
+    "throughput_samples_per_second": 23769.271956826877,
+    "all_prediction_times_seconds": [
+      0.0687624589772895,
+      0.062132749997545034,
+      0.05762012500781566,
+      0.05013537497143261,
+      0.045179583015851676,
+      0.03764483399572782,
+      0.03896266600349918,
+      0.02709141600644216,
+      0.02694670797791332,
+      0.026248375012073666
+    ],
+    "note": "Batch prediction benchmark; not evidence of real-time capability."
+  },
+  "opcua_to_mqtt": {
+    "repetitions": 10,
+    "samples_per_repetition": 1000,
+    "total_prediction_time_seconds_median": 0.039877333503682166,
+    "average_latency_seconds_per_sample": 3.987733350368217e-05,
+    "throughput_samples_per_second": 25076.902393879034,
+    "all_prediction_times_seconds": [
+      0.03933862500707619,
+      0.03920587501488626,
+      0.0406926249852404,
+      0.040947958012111485,
+      0.04072104100487195,
+      0.04101204199832864,
+      0.028000541002256796,
+      0.040416042000288144,
+      0.03672824997920543,
+      0.03897187500842847
+    ],
+    "note": "Batch prediction benchmark; not evidence of real-time capability."
+  }
+}

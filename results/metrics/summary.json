@@ -1,0 +1,42 @@
+[
+  {
+    "scenario": "MQTT only",
+    "accuracy": 0.992,
+    "macro_precision": 0.9923076923076923,
+    "macro_recall": 0.992,
+    "macro_f1": 0.992030239827697,
+    "evaluated_samples": 1000
+  },
+  {
+    "scenario": "OPC UA only",
+    "accuracy": 0.993,
+    "macro_precision": 0.9932367149758454,
+    "macro_recall": 0.993,
+    "macro_f1": 0.9930260447249122,
+    "evaluated_samples": 1000
+  },
+  {
+    "scenario": "Unified MQTT + OPC UA",
+    "accuracy": 0.996,
+    "macro_precision": 0.9960297029702971,
+    "macro_recall": 0.9960000000000001,
+    "macro_f1": 0.996007443983092,
+    "evaluated_samples": 1000
+  },
+  {
+    "scenario": "Cross-protocol MQTT to OPC UA",
+    "accuracy": 0.999,
+    "macro_precision": 0.9990049751243781,
+    "macro_recall": 0.999,
+    "macro_f1": 0.998999993749961,
+    "evaluated_samples": 1000
+  },
+  {
+    "scenario": "Cross-protocol OPC UA to MQTT",
+    "accuracy": 0.999,
+    "macro_precision": 0.9990049751243781,
+    "macro_recall": 0.999,
+    "macro_f1": 0.998999993749961,
+    "evaluated_samples": 1000
+  }
+]

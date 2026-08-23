@@ -1,0 +1,10 @@
+{
+  "os": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "python": "3.13.0",
+  "numpy": "2.2.1",
+  "pandas": "2.2.3",
+  "scikit_learn": "1.6.1",
+  "matplotlib": "3.10.0",
+  "seed": 42
+}

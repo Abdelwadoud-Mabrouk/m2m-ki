@@ -1,0 +1,99 @@
+{
+  "labels": [
+    "benign",
+    "burst",
+    "delay",
+    "spoof",
+    "drift"
+  ],
+  "confusion_matrix": [
+    [
+      199,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      199,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      199,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      200,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      199
+    ]
+  ],
+  "classification_report": {
+    "benign": {
+      "precision": 0.9851485148514851,
+      "recall": 0.995,
+      "f1-score": 0.9900497512437811,
+      "support": 200.0
+    },
+    "burst": {
+      "precision": 0.995,
+      "recall": 0.995,
+      "f1-score": 0.995,
+      "support": 200.0
+    },
+    "delay": {
+      "precision": 1.0,
+      "recall": 0.995,
+      "f1-score": 0.9974937343358395,
+      "support": 200.0
+    },
+    "spoof": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "drift": {
+      "precision": 1.0,
+      "recall": 0.995,
+      "f1-score": 0.9974937343358395,
+      "support": 200.0
+    },
+    "accuracy": 0.996,
+    "macro avg": {
+      "precision": 0.9960297029702971,
+      "recall": 0.9959999999999999,
+      "f1-score": 0.996007443983092,
+      "support": 1000.0
+    },
+    "weighted avg": {
+      "precision": 0.9960297029702969,
+      "recall": 0.996,
+      "f1-score": 0.9960074439830922,
+      "support": 1000.0
+    }
+  },
+  "summary": {
+    "scenario": "Unified MQTT + OPC UA",
+    "accuracy": 0.996,
+    "macro_precision": 0.9960297029702971,
+    "macro_recall": 0.9960000000000001,
+    "macro_f1": 0.996007443983092,
+    "evaluated_samples": 1000
+  }
+}

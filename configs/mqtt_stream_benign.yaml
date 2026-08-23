@@ -1,0 +1,14 @@
+protocol: mqtt
+run_id: mqtt_benign_stream_001
+broker_host: localhost
+broker_port: 8883
+topic: factory/line1/env
+qos: 1
+stream_csv: data/stream_benign.csv
+log_path: logs_stream/mqtt_benign_001.csv
+duration_s: 650
+idle_timeout_s: 10.0
+tls:
+  ca: certs/ca.crt
+  cert: certs/benign.crt
+  key: certs/benign.key

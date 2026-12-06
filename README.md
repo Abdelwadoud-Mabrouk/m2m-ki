@@ -1,8 +1,8 @@
-# Machine Learning-Based Detection of Attacks in Industrial Communication Streams
+# M2M Classification — Spotting Unusual MQTT and OPC UA Messages
 
-## Overview
+I used a random forest to recognise unusual patterns in sensor messages. In a combined test of MQTT and OPC UA, it classified 996 of 1,000 synthetic messages correctly.
 
-This repository accompanies an English preprint on Random Forest classification of application-layer attacks in MQTT and OPC UA communication streams. The experiments use controlled, synthetically generated data; they do not represent measurements from an industrial production system.
+[See the five test results](results/metrics/summary.csv) · [Read the preprint](https://www.researchgate.net/publication/413543380_Machine_Learning-Based_Detection_of_Attacks_in_Industrial_Communication_Streams_MQTT_and_OPC_UA)
 
 ## Research Objective
 
